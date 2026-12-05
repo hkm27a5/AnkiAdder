@@ -1,0 +1,74 @@
+{
+  "confirmDeletion": false,
+  "showAddCommand": true,
+  "debug": false,
+  "editorMenu": [],
+  "fileMenu": [
+    {
+      "id": "creases:toggle-crease",
+      "icon": "lucide-shirt",
+      "name": "创建折痕",
+      "mode": "any"
+    }
+  ],
+  "leftRibbon": [],
+  "rightRibbon": [],
+  "titleBar": [],
+  "statusBar": [],
+  "pageHeader": [
+    {
+      "id": "workspace:split-vertical",
+      "icon": "lucide-separator-vertical",
+      "name": "左右分屏",
+      "mode": "any"
+    },
+    {
+      "id": "workspace:export-pdf",
+      "icon": "lucide-album",
+      "name": "导出为 PDF",
+      "mode": "any"
+    },
+    {
+      "id": "creases:fold",
+      "icon": "lucide-fold-vertical",
+      "name": "折叠",
+      "mode": "any"
+    },
+    {
+      "id": "creases:toggle-crease",
+      "icon": "lucide-shirt",
+      "name": "创建折痕",
+      "mode": "any"
+    },
+    {
+      "id": "obsidian-tidy-footnotes:tidy-footnotes",
+      "icon": "lucide-a-arrow-up",
+      "name": "脚注重排",
+      "mode": "any"
+    },
+    {
+      "id": "workspace:split-horizontal",
+      "icon": "lucide-separator-horizontal",
+      "name": "上下分屏",
+      "mode": "any"
+    }
+  ],
+  "macros": [],
+  "explorer": [],
+  "textToolbarCommands": [],
+  "hide": {
+    "statusbar": [],
+    "leftRibbon": []
+  },
+  "spacing": 8,
+  "advancedToolbar": {
+    "rowHeight": 48,
+    "rowCount": 1,
+    "spacing": 0,
+    "buttonWidth": 48,
+    "columnLayout": false,
+    "mappedIcons": [],
+    "tooltips": false,
+    "heightOffset": 0
+  }
+}

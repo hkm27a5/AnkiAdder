@@ -1,0 +1,31 @@
+[
+  {
+    "trigger": "->",
+    "replacement": "→$0",
+    "options": "t",
+    "priority": 100,
+    "description": "替换箭头",
+    "enabled": true,
+    "id": "user-1779817058880-200j"
+  },
+  {
+    "trigger": "^@([wsqiteg]+)",
+    "replacement": "//映射字典\nconst dictionary = {\n    'w': 'warning',\n    's': 'tldr',\n    'q': 'question',\n    'e': 'example',\n    'i': 'info',\n    't': 'tip',\n    'g': 'grammar-rule'\n};\n//获取捕获组里的字母\nconst key = leftMatches[1];\nconst mappedWord = dictionary[key];\n//如果找不到映射，返回 undefined 跳过\nif (!mappedWord) {\n    return undefined; \n}\n//返回对应的字符串\nreturn `> [!${mappedWord}] $0\\n> $1`;",
+    "options": "rFt",
+    "priority": 100,
+    "description": "Callout输入法",
+    "enabled": true,
+    "regex_flags": "m",
+    "id": "user-1779818073652-9ugs"
+  },
+  {
+    "trigger": "([,\\.;:?!]+)([A-Za-z])",
+    "replacement": "[[1]] [[2]]$0",
+    "options": "rt",
+    "priority": 100,
+    "description": "半角标点加空格",
+    "enabled": true,
+    "regex_flags": "m",
+    "id": "user-1779819548652-uxai"
+  }
+]

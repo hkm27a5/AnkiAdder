@@ -1,0 +1,7 @@
+[dependency-groups]
+dev = [
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.28.1",
+    "markdown>=3.10.3",
+    "pytest>=9.1.1",
+]

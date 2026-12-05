@@ -1,0 +1,45 @@
+/* ==========================================================
+   1. 针对实时预览模式 (Live Preview / Editor)
+   对应你提供的 HTML 结构 (.HyperMD-quote)
+   ========================================================== */
+.theme-light {
+    --BlockqutoeColor_border-inline-start: rgb(177, 132, 255);
+    --BlockqutoeColor_background-color: rgb(221, 207, 245);
+}
+
+.theme-dark {
+    --BlockqutoeColor_border-inline-start: rgb(59, 21, 121);
+    --BlockqutoeColor_background-color: rgba(80, 107, 148, 0.399);
+}
+
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-quote {
+    /* 背景颜色：可以使用十六进制或 rgba (带透明度) */
+    background-color: var(--BlockqutoeColor_background-color);
+
+    /* 可选的边框 */
+    /* border-left: 0.5rem solid var(--BlockqutoeColor_border-inline-start); */
+    /* 左侧竖线的样式 */
+    border-left-width: 6px;
+    border-left-style: solid;
+    /* border-left-color: #6c7ae0; */
+    /* 这里修改竖线颜色 */
+
+    /* 这里的圆角需要小心：
+    因为编辑模式每一行都是独立的，如果设置左上左下圆角，
+    多行引用时中间会有缝隙。所以通常只设置右侧微小圆角或不设圆角。 */
+    border-radius: 0 0 0 0;
+
+    /* 【关键】整体离左侧边界的距离 (至少一个空格宽) */
+    margin-inline-start: 1rem;
+    margin-inline-end: 1rem;
+    /* 右侧也留点空隙，看起来更像个盒子 */
+
+    /* 内边距与字体大小微调 */
+    padding-top: 6px;
+    padding-bottom: 6px;
+    /* 注意：在编辑模式下，左侧 padding 由 text-indent 控制，
+       尽量不要强制修改 padding-left，否则光标位置可能会错位 */
+
+    /* 确保文字在框内对齐 */
+    line-height: 1.6;
+}

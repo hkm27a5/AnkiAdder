@@ -1,0 +1,139 @@
+/* @settings
+
+name: 自定义选项
+id: Customized-Options
+settings:
+- 
+    id: three-line-table
+    title: Open three line table
+    title.zh: 开启三线表 
+    type: class-toggle 
+    default: false
+- 
+    id: contrast-value
+    title: Configure Contrast
+    title.zh: 调整对比度 
+    type: variable-number-slider 
+    default: 20
+    min: 0
+    max: 200
+    step: 5
+
+*/
+
+/***************style settings logic*****************/
+/* 链接颜色设置 */
+a {
+    color: #FFA000;
+}
+
+/* ----------------------------------------------- */
+
+/* 三线表 */
+body.theme-light {
+    --table-border-color-3: black;
+}
+
+body.theme-dark {
+    --table-border-color-3: white;
+}
+
+.three-line-table table {
+    border: 1px solid transparent;
+    border-top: 3px solid var(--table-border-color-3);
+    border-bottom: 3px solid var(--table-border-color-3);
+    text-align: left;
+}
+
+.three-line-table thead {
+    border-bottom: 1.5px solid var(--table-border-color-3);
+    text-align: left;
+}
+
+body.three-line-table :is(.markdown-preview-view, .markdown-rendered) :is(th, td) {
+    border: 0px;
+}
+
+body.three-line-table.theme-light {
+    --table-background-color-odd: rgba(0, 0, 0, 0.02);
+    --table-background-color: rgba(0, 0, 0, 0.02);
+    --table-thead-background-color: rgba(0, 0, 0, 0.1);
+    --table-hover-color: rgba(0, 0, 0, 0.03);
+    --table-hover-raw-color: rgba(0, 0, 0, 0.05);
+    --table-hover-thead-color: var(--table-thead-background-color);
+}
+
+body.three-line-table.theme-dark {
+    --table-background-color-odd: rgba(0, 0, 0, 0.3);
+    --table-background-color: rgba(0, 0, 0, 0.3);
+    --table-thead-background-color: rgba(0, 0, 0, 0.5);
+    --table-hover-color: rgba(0, 0, 0, 0.5);
+    --table-hover-raw-color: rgba(0, 0, 0, 0.5);
+    --table-hover-thead-color: var(--table-thead-background-color);
+}
+
+/* ----------------------------------------------- */
+
+/* 代码框选中行后颜色 */
+body.muted-activeline-bg .CodeMirror-activeline-background.CodeMirror-linebackground,
+body.muted-activeline-bg .markdown-source-view.cm-s-obsidian.mod-cm6 .cm-active.cm-line {
+    background-color: #2e2d2d5a !important;
+}
+
+/* ----------------------------------------------- */
+
+/* Callout标题栏文字颜色设置 */
+.callout-title-inner {
+    filter: contrast(var(--contrast-value, 20));
+}
+
+/* ----------------------------------------------- */
+
+/* 设置菜单选中后文字反色 */
+/* 设置这么多选择器，主要是为了超越原CSS的特异性，从而覆盖之 */
+body:not(.is-phone) div.vertical-tab-nav-item.is-active {
+    color: black;
+}
+
+/* ----------------------------------------------- */
+
+/* =========================================
+   Obsidian 图片强制居中 (兼容 Image Toolkit)
+   ========================================= */
+
+/* 1. 阅读模式：针对 flex 布局的 image-wrapper */
+.image-wrapper {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+/* 2. 实时预览模式：精准定位包裹图片的挂件盒子，不影响正常文本 */
+.markdown-source-view.mod-cm6 .cm-widget:has(.image-embed),
+.markdown-source-view.mod-cm6 .cm-widget:has(img) {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+}
+
+/* 3. 确保实时预览下的图片本身乖乖待在中间，不乱跑 */
+.markdown-source-view.mod-cm6 .image-embed img {
+    margin: 0 auto !important;
+    display: block !important;
+}
+
+/* 自定义立体按键样式 */
+kbd {
+    display: inline-block;
+    padding: 2px 6px;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--text-normal);
+    background-color: rgb(117, 114, 114);
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 4px;
+    box-shadow: 0 2px 0 var(--background-modifier-border);
+    vertical-align: middle;
+}

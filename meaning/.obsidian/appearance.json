@@ -1,0 +1,9 @@
+{
+  "cssTheme": "Blue Topaz",
+  "accentColor": "#2dcd90",
+  "enabledCssSnippets": [
+    "QuoteAdaption",
+    "custom",
+    "BlankLineOptimizing"
+  ]
+}

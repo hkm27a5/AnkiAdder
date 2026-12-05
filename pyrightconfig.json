@@ -1,0 +1,11 @@
+{
+    "executionEnvironments": [
+        {
+            "root": "src"
+        }
+    ],
+    "extraPaths": [
+        "../TTSGenerator/src",
+        "./src/modules"
+    ]
+}

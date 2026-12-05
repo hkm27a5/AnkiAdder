@@ -1,0 +1,7 @@
+{
+  "useJieba": true,
+  "hmm": true,
+  "dict": "英梨梨",
+  "moveByChineseWords": true,
+  "moveTillChinesePunctuation": true
+}
