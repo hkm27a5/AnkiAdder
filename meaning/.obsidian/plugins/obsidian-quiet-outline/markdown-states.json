@@ -1934,15 +1934,15 @@
   "fr_meaning.md": {
     "cursor": {
       "from": {
-        "line": 1,
-        "ch": 13
+        "line": 7,
+        "ch": 28
       },
       "to": {
-        "line": 1,
-        "ch": 13
+        "line": 7,
+        "ch": 28
       }
     },
-    "scroll": 27.61666528383891
+    "scroll": 0
   },
   "ruleset.md": {
     "scroll": 55.439024100435084,

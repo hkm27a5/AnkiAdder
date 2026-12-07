@@ -13,7 +13,7 @@ if str(object=SRC_DIR) not in sys.path:
 
 import modules.console.utils as console
 
-from .lang_object import French, Latin
+from .lang_object import Latin
 
 SERVICE_LIST = {"azure", "edgetts"}
 
@@ -52,12 +52,8 @@ def main() -> bool:
         console.pause()
         return True
 
-    # 法文性别特化
-    if isinstance(word, French) and word.gender == "undefined":
-        word.gender = input("性判断失败，请重新输入喵：")
-
     """
-    5. 词头处理
+    4. 词头处理
     """
     if isinstance(word, Latin):
         entry = word.lemma
@@ -70,7 +66,7 @@ def main() -> bool:
         )  # 对于可以原地转品的名词，会在词头标注的 (n.) 去除之后才能向网站发请求
 
     """
-    6. 音标查找
+    5. 音标查找
     """
     if not isinstance(word, Latin):
         if not word.modelName.endswith("expressions"):
@@ -91,7 +87,7 @@ def main() -> bool:
             word.ipa = entry  # 仅非表达有 IPA 字段
 
     """
-    7. 最终组装
+    6. 最终组装
     """
     word.field_selector()  # 根据卡组选取对应的字段
     for item in word.field.items():
@@ -117,14 +113,16 @@ def main() -> bool:
         elif isinstance(word, Latin):
             entry = payload["params"]["note"]["fields"]["Lemma"]
 
+        # 根据服务类型生成音频
         if service == "edgetts" or isinstance(word, Latin):
             audio_file = utils.fetch_audio(lang, entry)  # 生成音频文件
         else:
             audio_file = azure_audio(lemma=entry, lang=lang)
-        utils.section_adder(payload, audio_file)
+
+        utils.section_adder(payload, audio_file)  # 将音频链接插入相应字段
         user_choice = input("组装成功喵，是否开始推送？[Y/n]").strip().upper()
-        res = utils.push_to_anki(payload, user_choice)
-        res = utils.audio_manager(res, payload, audio_file)
+        res = utils.push_to_anki(payload, user_choice)  # 推送至远端
+        res = utils.audio_manager(res, payload, audio_file)  # 移动音频文件
         if not res:
             print("推送失败，行动已终止。")
     console.pause()

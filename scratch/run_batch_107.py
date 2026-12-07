@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
+import json
+import os
 import subprocess
 import sys
-import os
-import json
 import urllib.request
 from pathlib import Path
 
@@ -17,7 +17,7 @@ if pos == -1:
     print("Error: '# 正文' not found in fr_meaning.md")
     sys.exit(1)
 
-after_cursor = content[pos + len("# 正文\n"):].strip()
+after_cursor = content[pos + len("# 正文\n") :].strip()
 sections = [s.strip() for s in after_cursor.split("\n# ") if s.strip()]
 
 words_to_add = []
@@ -29,7 +29,7 @@ for sec in sections:
         continue
 
     has_inf = len(lines) > 1 and not lines[1].startswith("- ")
-    
+
     gender = ""
     if not has_inf:
         if " " in header or "'" in header or "..." in header:
@@ -76,11 +76,13 @@ buffer = ""
 success_count = 0
 failed_words = []
 
+
 def send(text):
     sys.stdout.write(f"\n--> [INPUT] {text}\n")
     sys.stdout.flush()
     proc.stdin.write(text + "\n")
     proc.stdin.flush()
+
 
 while proc.poll() is None:
     char = proc.stdout.read(1)
@@ -95,13 +97,21 @@ while proc.poll() is None:
         buffer = buffer.replace("推送成功喵！", "")
 
     if "推送失败" in buffer:
-        w_curr = words_to_add[current_word_idx][0] if current_word_idx < len(words_to_add) else "unknown"
+        w_curr = (
+            words_to_add[current_word_idx][0]
+            if current_word_idx < len(words_to_add)
+            else "unknown"
+        )
         if w_curr not in failed_words:
             failed_words.append(w_curr)
         buffer = buffer.replace("推送失败", "")
 
     if "未查找到指定释义" in buffer:
-        w_curr = words_to_add[current_word_idx][0] if current_word_idx < len(words_to_add) else "unknown"
+        w_curr = (
+            words_to_add[current_word_idx][0]
+            if current_word_idx < len(words_to_add)
+            else "unknown"
+        )
         if w_curr not in failed_words:
             failed_words.append(w_curr)
         buffer = buffer.replace("未查找到指定释义", "")
@@ -119,11 +129,15 @@ while proc.poll() is None:
             current_word_idx += 1
         if current_word_idx < len(words_to_add):
             w, g, h = words_to_add[current_word_idx]
-            sys.stdout.write(f"\n========================================\n[START {current_word_idx + 1}/{len(words_to_add)}]: {w}\n========================================\n")
+            sys.stdout.write(
+                f"\n========================================\n[START {current_word_idx + 1}/{len(words_to_add)}]: {w}\n========================================\n"
+            )
             send(w)
             word_sent = True
         else:
-            sys.stdout.write(f"\n========================================\n[FINISHED ALL {len(words_to_add)} WORDS]\n========================================\n")
+            sys.stdout.write(
+                f"\n========================================\n[FINISHED ALL {len(words_to_add)} WORDS]\n========================================\n"
+            )
             send("q")
             word_sent = False
 
@@ -164,7 +178,9 @@ while proc.poll() is None:
 proc.wait()
 rc = proc.returncode
 print(f"\nProcess finished with exit code {rc}")
-print(f"Summary: Success: {success_count}/{len(words_to_add)}, Failed: {len(failed_words)}")
+print(
+    f"Summary: Success: {success_count}/{len(words_to_add)}, Failed: {len(failed_words)}"
+)
 if failed_words:
     print("Failed words:", failed_words)
 
@@ -172,18 +188,18 @@ if failed_words:
 payload = {
     "action": "findNotes",
     "version": 6,
-    "params": {"query": "deck:语言学习::法语"}
+    "params": {"query": "deck:语言学习::法语"},
 }
-req = urllib.request.Request("http://localhost:8765", data=json.dumps(payload).encode("utf-8"))
+req = urllib.request.Request(
+    "http://localhost:8765", data=json.dumps(payload).encode("utf-8")
+)
 res = json.loads(urllib.request.urlopen(req).read().decode("utf-8"))
 note_ids = res["result"]
 
-payload2 = {
-    "action": "notesInfo",
-    "version": 6,
-    "params": {"notes": note_ids}
-}
-req2 = urllib.request.Request("http://localhost:8765", data=json.dumps(payload2).encode("utf-8"))
+payload2 = {"action": "notesInfo", "version": 6, "params": {"notes": note_ids}}
+req2 = urllib.request.Request(
+    "http://localhost:8765", data=json.dumps(payload2).encode("utf-8")
+)
 res2 = json.loads(urllib.request.urlopen(req2).read().decode("utf-8"))
 existing_lemmas = set()
 for n in res2["result"]:
@@ -197,9 +213,13 @@ for w, g, h in words_to_add:
     if h not in existing_lemmas and w not in existing_lemmas:
         still_missing.append(h)
 
-print(f"\nDeck verification: {len(words_to_add) - len(still_missing)}/{len(words_to_add)} verified in Anki.")
+print(
+    f"\nDeck verification: {len(words_to_add) - len(still_missing)}/{len(words_to_add)} verified in Anki."
+)
 if not still_missing and rc == 0 and success_count == len(words_to_add):
-    print("\nALL 107 CARDS SUCCESSFULLY IMPORTED! Now updating cursor (# 正文) to the end of fr_meaning.md...")
+    print(
+        "\nALL 107 CARDS SUCCESSFULLY IMPORTED! Now updating cursor (# 正文) to the end of fr_meaning.md..."
+    )
     raw_lines = fr_meaning_path.read_text(encoding="utf-8").splitlines()
     new_lines = [line for line in raw_lines if line.strip() != "# 正文"]
     new_lines.append("# 正文")

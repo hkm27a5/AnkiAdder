@@ -1,239 +1,154 @@
 from pathlib import Path
+from typing import Optional
 
 from . import markdown_parser as parser
 
-GRAMMAR_SYMBOL_LIST = {
-    "German": {
-        "etw.": "etwas",  # 某物，某事
-        "irgw.": "irgendwo",  # 某处
-        "jmd.": "jemand",  # 某人
+
+# 语言基类
+class Language:
+    # 语言名称，子类必须覆写
+    lang_name: str = ""
+    # 特殊缩写表
+    grammar_symbols: dict[str, str] = {}
+
+    def __init__(self, lemma: str) -> None:
+        self.deckName: str = f"语言学习::{self.lang_name}"  # 卡组名
+        self.modelName: str = ""  # 模板名
+        self.lemma: str = lemma  # 词头
+        self.ipa: str = ""  # 音标
+        self.collocation: str = ""  # 固定搭配
+        self.inf: str = ""  # 屈折
+        self.mean: str = ""  # 释义
+        self.field: dict[str, str] = {}  # 卡片aa
+
+        # 统一执行初始化逻辑
+        self.model_selector()
+        self.field_selector()
+
+    # 通用模板选择器，用于处理通用后缀与基础派发
+    def model_selector(self) -> None:
+        if self.lemma.endswith(", inv"):
+            self.modelName = f"{self.lang_name} invariable"
+            self.lemma = self.lemma.removesuffix(", inv")
+        elif self.lemma.endswith(", e"):
+            self.modelName = f"{self.lang_name} expressions"
+            self.lemma = self.lemma.removesuffix(", e")
+        else:
+            # 名词判断等留给子类定制，如果子类没命中则归为 variable
+            model = self.custom_model_detect()
+            self.modelName = model if model else f"{self.lang_name} variable"
+
+    # 钩子方法，子类扩展的模板判断逻辑
+    def custom_model_detect(self) -> Optional[str]:
+        return None
+
+    # 由于有些语言没有冠词，默认不裁剪冠词，由子类按需实现
+    def article_deletion(self) -> str:
+        return self.lemma
+
+    # 通用的字段裁切器
+    def field_selector(self) -> None:
+        # 以字段最多的可变词类和名词为基础
+        self.field = {
+            "Lemma": self.lemma,
+            "IPA": self.ipa,
+            "Inflection": self.inf,
+            "Meaning": self.mean,
+        }
+        # 字段删减通用规则
+        if self.modelName.endswith("expressions"):
+            self.field.pop("IPA", None)
+            self.field.pop("Inflection", None)
+        elif self.modelName.endswith("invariable"):
+            self.field.pop("Inflection", None)
+
+
+# 德语
+class German(Language):
+    lang_name = "Deutsch"
+    grammar_symbols = {
+        "etw.": "etwas",
+        "irgw.": "irgendwo",
+        "jmd.": "jemand",
         "jmdm.": "jemandem",
         "jmds.": "jemandes",
         "jmdn.": "jemanden",
-        "irgwann.": "irgendwann",  # 某时
-        "irgwie.": "irgendwie",  # 某种方式
-    },
-    "French": {
-        "qn.": "quelqu'un",  # 某人
-        "qch.": "quelque chose",  # 某物
-        "qt.": "quelque temps",  # 某时
-        "qf.": "quelquefois",  # 某时
-        "qp.": "quelque part",  # 某处
-    },
-}
+        "irgwann.": "irgendwann",
+        "irgwie.": "irgendwie",
+    }
 
+    # 通过冠词分流名词
+    def custom_model_detect(self) -> Optional[str]:
+        if self.lemma.startswith(("der ", "die ", "das ")):
+            return f"{self.lang_name} nouns"
+        return None
 
-# 德语类
-class German:
-    def __init__(self, lemma: str) -> None:
-        self.deckName = "语言学习::德语"  # 卡组
-        self.modelName = ""  # 模板
-        self.lemma = lemma  # 词头
-        self.ipa = ""  # IPA
-        self.inf = ""  # 屈折形式
-        self.mean = ""  # 释义
-        self.model_selector()  # 调用卡组选择器
-
-    def model_selector(self):
-        modelName = self.modelName
-        lemma = self.lemma
-        # 先处理带标记的条目
-        if self.lemma.endswith(", inv"):
-            modelName = "Deutsch invariable"
-            lemma = self.lemma.removesuffix(", inv")
-        elif self.lemma.endswith(", e"):
-            modelName = "Deutsch expressions"
-            lemma = self.lemma.removesuffix(", e")
-        # 排除表达、名词和非人称代词、介词等不变词类后，德语剩下的词类只有动词、形容词、名词
-        else:
-            modelName = "Deutsch variable"
-        self.modelName = modelName
-        self.lemma = lemma
-
-    # 用于删除冠词，提供纯正的名词词头
-
+    # 如果是名词，直接裁切冠词
     def article_deletion(self) -> str:
         if self.lemma.startswith(("der ", "die ", "das ")):
-            lemma_lookup = self.lemma[4:]
-        else:
-            lemma_lookup = self.lemma  # 避免有其他词类输入导致误切片
-        return lemma_lookup.replace("|", "")
-
-    # 字段裁切器
-    def field_selector(self):
-        # 以字段最多的可变词类为基础
-        self.field = {
-            "Lemma": self.lemma,
-            "IPA": self.ipa,
-            "Inflection": self.inf,
-            "Meaning": self.mean,
-        }
-        # 匹配模板名以决定字段
-        match self.modelName:
-            case "Deutsch expressions":
-                del self.field["IPA"], self.field["Inflection"]
-            case "Deutsch invariable":
-                del self.field["Inflection"]
-            case _:
-                pass
+            return self.lemma[4:].replace("|", "")
+        return self.lemma.replace("|", "")
 
 
-# 法语类
-class French:
-    def __init__(self, lemma: str) -> None:
-        self.deckName = "语言学习::法语"  # 卡组
-        self.modelName = ""  # 模板
-        self.lemma = lemma  # 词头
-        self.ipa = ""  # IPA
-        self.collocation = ""  # 搭配
-        self.inf = ""  # 屈折形式
-        self.gender = ""  # 性别
-        self.mean = ""  # 释义
-        self.model_selector()  # 调用卡组选择器
-        self.gender_determiner()  # 调用性别生成器
+# 法语
+class French(Language):
+    lang_name = "Français"
+    grammar_symbols = {
+        "qn.": "quelqu'un",
+        "qch.": "quelque chose",
+        "qt.": "quelque temps",
+        "qf.": "quelquefois",
+        "qp.": "quelque part",
+    }
 
-    # 卡组选择器
-    def model_selector(self):
-        modelName = self.modelName
-        lemma = self.lemma
-        # 先处理带标记的条目
-        if self.lemma.endswith(", inv"):
-            modelName = "Français invariable"
-            lemma = self.lemma.removesuffix(", inv")
-        elif self.lemma.endswith(", e"):
-            modelName = "Français expressions"
-            lemma = self.lemma.removesuffix(", e")
-        # 处理名词
-        elif self.lemma.startswith(("le ", "la ", "l'", "les ")):
-            modelName = "Français nouns"
-        # 排除表达、名词和非人称代词、介词等不变词类后，法语剩下的词类只有动词、形容词
-        else:
-            modelName = "Français variable"
-        self.modelName = modelName
-        self.lemma = lemma
+    # 通过冠词分流名词
+    def custom_model_detect(self) -> Optional[str]:
+        if self.lemma.startswith(("le ", "la ", "l'", "les ")):
+            return f"{self.lang_name} nouns"
+        return None
 
-    # 用于删除冠词，提供纯正的名词词头
+    # 直接去除前缀
     def article_deletion(self) -> str:
-        if self.lemma.startswith("l'"):
-            lemma_lookup = self.lemma.removeprefix("l'")
-        elif self.lemma.startswith(("le ", "la ")):
-            lemma_lookup = self.lemma[3:]
-        elif self.lemma.startswith("les "):
-            lemma_lookup = self.lemma.removeprefix("les ")
-        else:
-            lemma_lookup = self.lemma  # 避免有其他词类输入导致误切片
-        return lemma_lookup
+        for prefix in ("le ", "la ", "les ", "l'"):
+            if self.lemma.startswith(prefix):
+                return self.lemma.removeprefix(prefix)
+        return self.lemma
 
-    # 性别生成器
-    def gender_determiner(self) -> None:
-        # 名词输入时必然带冠词，否则就不是正确的输入方式
-        if self.modelName != "Français nouns" or not self.lemma.startswith(
-            ("le ", "la ", "l'", "les ")
-        ):
-            self.gender = "NaN"  # Not a Noun，也是个烂梗
-        elif self.lemma.startswith("le "):
-            self.gender = "m"  # 阳性
-        elif self.lemma.startswith("la "):
-            self.gender = "f"  # 阴性
-        elif self.lemma.startswith(("l'", "les ")):
-            self.gender = "undefined"  # 无法通过简单的冠词特征判定词性
-        else:
-            self.gender = "m"  # 法语中阳性词占比更高，且新词几乎都归作阳性
-
-    # 字段裁切器
-    def field_selector(self):
-        # 以字段最多的名词为基础
-        self.field = {
-            "Lemma": self.lemma,
-            "Gender": self.gender,
-            "IPA": self.ipa,
-            "Inflection": self.inf,
-            "Meaning": self.mean,
-            "Collocation": self.collocation,
-        }
-        # 匹配模板名以决定字段
-        match self.modelName:
-            case "Français expressions":
-                del self.field["Gender"], self.field["IPA"], self.field["Inflection"]
-            case "Français invariable":
-                del self.field["Gender"], self.field["Inflection"]
-            case "Français variable":
-                del self.field["Gender"]
-            case _:
-                pass
+    # 额外增设搭配字段
+    def field_selector(self) -> None:
+        super().field_selector()
+        # 法语额外需要的字段
+        self.field["Collocation"] = self.collocation
 
 
-class Latin:
-    def __init__(self, lemma: str) -> None:
-        self.deckName = "语言学习::拉丁语"  # 卡组
-        self.modelName = ""  # 模板
-        self.lemma = lemma  # 词头
-        self.ipa = ""  # IPA
-        self.inf = ""  # 屈折形式
-        self.gender = ""  # 性别
-        self.mean = ""  # 释义
-        self.latin_parser()  # 调用拉丁文综合处理器
+# 拉丁语
+class Latin(Language):
+    lang_name = "Latin"
 
-    # 卡组选择器
-    def latin_parser(self):
-        modelName = self.modelName
-        lemma = self.lemma
-        gender = self.gender
-
-        # 试验拉丁文新型特化功能：如果没有屈折行直接放到表达和不可变词中，有屈折行看情况
+    # 特化逻辑：直接读取 meaning.md 文件，看词条究竟有没有屈折行。如果有，
+    def custom_model_detect(self):
         file = Path(__file__).parents[3] / "meaning" / "la_meaning.md"
-        definition = parser.md_reader(obj=self, file=file)
+        definition = parser.md_reader(obj=self, file=file)  # 读取 meaning.md 全文
+
+        # 如果读取失败而文件存在，直接读入全文查找词条标题
         if not definition and file.exists():
             target = f"# {self.lemma}"
             raw = file.read_text(encoding="utf-8")
-            pos = raw.find(target)
+            pos = raw.find(target)  # 读入全文并查找词条标题
             if pos != -1:
                 chunk = raw[pos + len(target) :].strip()
-                lines = [l.strip() for l in chunk.splitlines() if l.strip()]
+                lines = [
+                    l.strip() for l in chunk.splitlines() if l.strip()
+                ]  # 标题之后的全文按行切分
+
+                # 由于屈折行只可能有一行，剩下的其他行可以全部抽象成“释义文本”
                 if lines and not lines[0].startswith("#"):
                     definition = [lines[0]]
-        if definition:
-            first_line = definition[0].strip().split("\n")[0]
-            # 屈折行以性别开头者直接判断为名词
-            if first_line.startswith(("m,", "f,", "n,")):
-                modelName = "Latin nouns"
-                if first_line.startswith("m,"):
-                    gender = "m."
-                elif first_line.startswith("f,"):
-                    gender = "f."
-                else:
-                    gender = "n."
-        # 然后继续按通用逻辑处理
-        if not modelName:
-            if self.lemma.endswith(", inv"):
-                modelName = "Latin invariable"
-                lemma = self.lemma.removesuffix(", inv")
-            elif self.lemma.endswith(", e"):
-                modelName = "Latin expressions"
-                lemma = self.lemma.removesuffix(", e")
-            else:
-                modelName = "Latin variable"
-        self.modelName = modelName
-        self.lemma = lemma
-        self.gender = gender
 
-    # 字段裁切器
-    def field_selector(self):
-        # 以字段最多的名词为基础
-        self.field = {
-            "Lemma": self.lemma,
-            "Gender": self.gender,
-            "IPA": self.ipa,
-            "Inflection": self.inf,
-            "Meaning": self.mean,
-        }
-        # 匹配模板名以决定字段
-        match self.modelName:
-            case "Latin expressions":
-                del self.field["Gender"], self.field["IPA"], self.field["Inflection"]
-            case "Latin invariable":
-                del self.field["Gender"], self.field["Inflection"]
-            case "Latin variable":
-                del self.field["Gender"]
-            case _:
-                pass
+        if definition:
+            first_line = definition[0].strip().split("\n")[0]  # 只拿第一行
+
+            # 如果屈折行以性别开头，则必然是名词
+            if first_line.startswith(("m,", "f,", "n,")):
+                return f"{self.lang_name} nouns"
+        return None
