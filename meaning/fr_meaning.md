@@ -1,23 +1,4 @@
 # 正文
-# figé
--s, -e
-- $adj.$ 冻结的，冻住的
-- $adj.$ 固定的（表达）
-# l'intention
-la, -s
-- 意图，打算
-
----
-
-- $vti.$ *avoir l'intention de faire* 打算做，意图做
-# la colère
-la, -s
-- 愤怒
-
----
-
-- $adj.$ *en colère* 愤怒
-- *se mettre en colère* 变得愤怒
 # la décision
 la, -s
 - 决定
@@ -32,7 +13,7 @@ la, -s
 # la guerre
 la, -s
 - 战争
-# la horreur
+# l'horreur
 la, -s
 - 恐惧，惊恐
 

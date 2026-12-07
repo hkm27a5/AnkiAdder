@@ -1,19 +1,22 @@
 import asyncio
-from pathlib import Path
 import re
+from pathlib import Path
 
 import edge_tts
 
 # 选定的音色
 VOICE = {
-    "jp": "ja-JP-NanamiNeural",
-    "ja": "ja-JP-NanamiNeural",
+    "jp": "ja-JP-MayuNeural",
+    "ja": "ja-JP-MayuNeural",
+    "jp1": "ja-JP-NanamiNeural",
+    "ja1": "ja-JP-NanamiNeural",
     "fr": "fr-FR-EloiseNeural",
-    "fr, 1": "fr-FR-DeniseNeural",
-    "fr, 2": "fr-FR-VivienneMultilingualNeural",
-    "de": "de-DE-AmalaNeural",
-    "de, 1": "de-DE-KatjaNeural",
-    "de, 2": "de-DE-SeraphinaMultilingualNeural",
+    "fr1": "fr-FR-DeniseNeural",
+    "fr2": "fr-FR-VivienneMultilingualNeural",
+    "de": "de-DE-GiselaNeural",
+    "de1": "de-DE-AmalaNeural",
+    "de2": "de-DE-KatjaNeural",
+    "de3": "de-DE-SeraphinaMultilingualNeural",
     "ger": "de-DE-AmalaNeural",
     "ko": "ko-KR-SunHiNeural",
     "ru": "ru-RU-DariyaNeural",

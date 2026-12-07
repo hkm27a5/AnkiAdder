@@ -26,7 +26,7 @@ def get_content(website: str, headers, lemma: str) -> httpx.Response | None:
                 continue
             return httpx.Response(
                 status_code=408,
-                request=httpx.Request("GET", f"{website}/wiki/{lemma}"),
+                request=httpx.Request(method="GET", url=f"{website}/wiki/{lemma}"),
             )
 
 

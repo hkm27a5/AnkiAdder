@@ -1,25 +1,21 @@
 import sys
 from pathlib import Path
 
+from modules.azure_service import audio_generator as azure_audio
 from modules.latin_parser import ipa_parser as Cicero
 
 from . import pushing, utils
-
-# f_root = Path(__file__).resolve().parents[4]
-# target_dir = f_root / "TTSGenerator" / "src"
-# if str(object=target_dir) not in sys.path:
-#     sys.path.append(str(object=target_dir))
 
 SRC_DIR = Path(__file__).resolve().parents[1]
 if str(object=SRC_DIR) not in sys.path:
     sys.path.insert(0, str(object=SRC_DIR))
 
 
-# from MyProjTTS.tts_client import interface as tts
-
 import modules.console.utils as console
 
 from .lang_object import French, Latin
+
+SERVICE_LIST = {"azure", "edgetts"}
 
 
 def main() -> bool:
@@ -38,6 +34,13 @@ def main() -> bool:
     word = utils.language_selector(lang, lemma)  # 选择语言并返回对应语言对象
     if not word:
         print("未知语言，请重试喵。")
+        console.pause()
+        return True
+    service = input("请选择音频服务类型喵（默认 Azure）：").strip().lower()
+    if not service:
+        service = "azure"
+    elif service not in SERVICE_LIST:
+        print("未知服务，请重试喵。")
         console.pause()
         return True
 
@@ -103,11 +106,25 @@ def main() -> bool:
         payload = pushing.combine_payload(
             deckName=word.deckName, word=word
         )  # 组装字段等部分为最终的提交载荷
+        if not payload:
+            print("组装失败。")
+            console.pause()
+            return True
 
         # 针对表达中可能出现的文法符号统一替换
         if word.modelName.endswith("expressions") and not isinstance(word, Latin):
             entry = utils.grammar_symbol_clean(word=word, entry=entry)
-        res = utils.fetch_audio(payload, lang, entry)  # 生成音频文件并推送
+        elif isinstance(word, Latin):
+            entry = payload["params"]["note"]["fields"]["Lemma"]
+
+        if service == "edgetts" or isinstance(word, Latin):
+            audio_file = utils.fetch_audio(lang, entry)  # 生成音频文件
+        else:
+            audio_file = azure_audio(lemma=entry, lang=lang)
+        utils.section_adder(payload, audio_file)
+        user_choice = input("组装成功喵，是否开始推送？[Y/n]").strip().upper()
+        res = utils.push_to_anki(payload, user_choice)
+        res = utils.audio_manager(res, payload, audio_file)
         if not res:
             print("推送失败，行动已终止。")
     console.pause()

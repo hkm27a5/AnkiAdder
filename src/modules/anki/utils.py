@@ -129,18 +129,23 @@ def push_to_anki(payload, user_choice):
     return res
 
 
-def fetch_audio(payload, lang: str, entry: str):
+def fetch_audio(lang: str, entry: str):
     audio_file = None
     if lang in ("fr", "de"):
-        audio_file = asyncio.run(tts_client(lang, entry))  # 生成音频文件并返回路径
+        audio_file = asyncio.run(
+            main=tts_client(lang, text=entry)
+        )  # 生成音频文件并返回路径
     elif lang == "la":
         resp = Virgil.post_url(ipa=entry)
         if resp and resp.status_code == 200:
             audio_file = Virgil.get_content(
                 target_url=resp.json()["url"],
-                lemma=payload["params"]["note"]["fields"]["Lemma"],
+                lemma=entry,
             )
+    return audio_file
 
+
+def section_adder(payload, audio_file):
     # 如果组装成功且音频生成成功
     if payload and audio_file and audio_file.exists():
         # 如果是表达，直接在词头字段附加音频即可
@@ -149,23 +154,15 @@ def fetch_audio(payload, lang: str, entry: str):
         # 否则在IPA字段后附加音频
         else:
             payload["params"]["note"]["fields"]["IPA"] += f"[sound:{audio_file.name}]"
-        user_choice = input("组装成功喵，是否开始推送？[Y/n]").strip().upper()
-        res = push_to_anki(payload, user_choice)
-        if not res:
-            audio_file.unlink()  # 删除临时生成的音频文件
-            return False
+    else:
+        raise (RuntimeError("音频生成错误！"))
 
+
+def audio_manager(res, payload, audio_file):
+    if not res:
+        audio_file.unlink()  # 删除临时生成的音频文件
+        return False
+
+    if payload and audio_file and audio_file.exists():
         audio_mover.main(src_path=audio_file)  # 将音频文件搬运到 Anki 存储文件夹
         return True
-    # 载荷组装失败但音频生成成功
-    elif audio_file and audio_file.exists():
-        deletion = (
-            input("音频生成成功，但组装出现了问题喵，是否删除文件？[Y/n]")
-            .strip()
-            .upper()
-        )
-        None if deletion == "N" else audio_file.unlink()  # 默认删除临时文件
-        return False
-    else:
-        print("组装和音频都出问题了喵。")
-        return False
