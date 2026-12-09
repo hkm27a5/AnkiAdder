@@ -8,11 +8,12 @@ from . import markdown_parser as parser
 class Language:
     # 语言名称，子类必须覆写
     lang_name: str = ""
+    lang_name_CN: str = ""
     # 特殊缩写表
     grammar_symbols: dict[str, str] = {}
 
     def __init__(self, lemma: str) -> None:
-        self.deckName: str = f"语言学习::{self.lang_name}"  # 卡组名
+        self.deckName: str = f"语言学习::{self.lang_name_CN}"  # 卡组名
         self.modelName: str = ""  # 模板名
         self.lemma: str = lemma  # 词头
         self.ipa: str = ""  # 音标
@@ -66,6 +67,7 @@ class Language:
 # 德语
 class German(Language):
     lang_name = "Deutsch"
+    lang_name_CN = "德语"
     grammar_symbols = {
         "etw.": "etwas",
         "irgw.": "irgendwo",
@@ -93,6 +95,7 @@ class German(Language):
 # 法语
 class French(Language):
     lang_name = "Français"
+    lang_name_CN = "法语"
     grammar_symbols = {
         "qn.": "quelqu'un",
         "qch.": "quelque chose",
@@ -124,6 +127,7 @@ class French(Language):
 # 拉丁语
 class Latin(Language):
     lang_name = "Latin"
+    lang_name_CN = "拉丁语"
 
     # 特化逻辑：直接读取 meaning.md 文件，看词条究竟有没有屈折行。如果有，
     def custom_model_detect(self):

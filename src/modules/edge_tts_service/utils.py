@@ -6,9 +6,7 @@ import edge_tts
 
 # 选定的音色
 VOICE = {
-    "jp": "ja-JP-MayuNeural",
     "ja": "ja-JP-MayuNeural",
-    "jp1": "ja-JP-NanamiNeural",
     "ja1": "ja-JP-NanamiNeural",
     "fr": "fr-FR-EloiseNeural",
     "fr1": "fr-FR-DeniseNeural",
@@ -17,7 +15,6 @@ VOICE = {
     "de1": "de-DE-AmalaNeural",
     "de2": "de-DE-KatjaNeural",
     "de3": "de-DE-SeraphinaMultilingualNeural",
-    "ger": "de-DE-AmalaNeural",
     "ko": "ko-KR-SunHiNeural",
     "ru": "ru-RU-DariyaNeural",
     "us": "en-US-AnaNeural",

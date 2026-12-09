@@ -58,11 +58,11 @@ def md_reader(obj, file: Path | str, modelName: str = "") -> list[str]:
         match.start() if match else len(raw_mean)
     )  # 如匹配成功，则更新结束区块为标题开头处，否则直接更新为文件末尾
     content = raw_mean[beg:end].strip()  # 截取目标区块并去除首尾空格
-    res = deck_selector(obj, content, modelName=modelName)
+    res = collocation_parser(obj, content, modelName=modelName)
     return res
 
 
-def deck_selector(obj, content: str, modelName: str = ""):
+def collocation_parser(obj, content: str, modelName: str = ""):
     name = modelName if isinstance(obj, str) else getattr(obj, "modelName", modelName)
     if not name.endswith("invariable") and not name.endswith("expressions"):
         result = content.partition(

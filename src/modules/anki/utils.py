@@ -7,7 +7,7 @@ from modules.latin_parser import tts_generator as Virgil
 
 from . import audio_mover, ipa_parser, pushing
 from . import markdown_parser as parser
-from .lang_object import GRAMMAR_SYMBOL_LIST, French, German, Latin
+from .lang_object import French, German, Latin
 
 # 保留的站点列表
 siteList = {
@@ -40,11 +40,8 @@ def language_selector(lang: str, lemma: str, modelName: str = ""):
 
 def grammar_symbol_clean(entry: str, word: French | German) -> str:
     # 根据语言，遍历语法符号表，将词头中所有的语法符号替换为对应单词
-    if isinstance(word, French):
-        for key, value in GRAMMAR_SYMBOL_LIST["French"].items():
-            entry = entry.replace(key, value)
-    elif isinstance(word, German):
-        for key, value in GRAMMAR_SYMBOL_LIST["German"].items():
+    if isinstance(word, (French, German)):
+        for key, value in word.grammar_symbols.items():
             entry = entry.replace(key, value)
     # 替换德文的格标记，如(A)、(D/G)
     pattern = re.compile(pattern=r"\(\S+\)")

@@ -1934,12 +1934,12 @@
   "fr_meaning.md": {
     "cursor": {
       "from": {
-        "line": 7,
-        "ch": 28
+        "line": 2,
+        "ch": 4
       },
       "to": {
-        "line": 7,
-        "ch": 28
+        "line": 2,
+        "ch": 4
       }
     },
     "scroll": 0
@@ -1958,7 +1958,7 @@
     }
   },
   "la_meaning.md": {
-    "scroll": 22.416664719581604,
+    "scroll": 0,
     "cursor": {
       "from": {
         "line": 31,
